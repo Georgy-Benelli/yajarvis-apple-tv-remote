@@ -1,0 +1,21 @@
+[Unit]
+Description=Apple TV remote for YaJarvis
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=jarvis-apple-tv
+StateDirectoryMode=0700
+EnvironmentFile=/etc/jarvis-apple-tv/env
+ExecStart=/usr/bin/python3 -s /opt/jarvis-apple-tv/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

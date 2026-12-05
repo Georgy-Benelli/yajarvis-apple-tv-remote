@@ -1,0 +1,99 @@
+{
+  "id": "apple-tv-remote",
+  "name": "Пульт Apple TV",
+  "version": "0.6.3",
+  "api": 1,
+  "kind": "rust",
+  "main": "atv-remote",
+  "arch": "arm64",
+  "category": "home",
+  "icon": "home",
+  "description": "Пульт Apple TV через Raspberry Pi. Открывает приложения голосом или из списка и управляет ими кнопками пульта.",
+  "provides": [
+    "commands",
+    "tools"
+  ],
+  "permissions": [],
+  "settings": [
+    {
+      "key": "pi",
+      "type": "text",
+      "label": "IP Raspberry Pi",
+      "hint": "После изменения адреса нажмите «Сохранить», затем «Подключить Apple TV».",
+      "default": ""
+    },
+    {
+      "key": "default_apps",
+      "type": "named_choices",
+      "label": "Открывать на Apple TV по умолчанию",
+      "default": [],
+      "options_action": "default-options"
+    },
+    {
+      "key": "youtube_confirm",
+      "type": "bool",
+      "label": "Подтверждать открытие роликов YouTube",
+      "hint": "После отправки ссылки пульт один раз нажмёт ОК. Если окно не появилось, нажатие получит текущий экран приставки.",
+      "default": false
+    }
+  ],
+  "actions": [
+    {
+      "id": "pair",
+      "label": "Подключить Apple TV"
+    },
+    {
+      "id": "status",
+      "label": "Проверить связь"
+    },
+    {
+      "id": "apps",
+      "label": "Приложения"
+    },
+    {
+      "id": "up",
+      "label": "Вверх",
+      "pad": "up"
+    },
+    {
+      "id": "left",
+      "label": "Влево",
+      "pad": "left"
+    },
+    {
+      "id": "select",
+      "label": "Выбрать",
+      "pad": "center"
+    },
+    {
+      "id": "right",
+      "label": "Вправо",
+      "pad": "right"
+    },
+    {
+      "id": "down",
+      "label": "Вниз",
+      "pad": "down"
+    },
+    {
+      "id": "back",
+      "label": "Назад",
+      "pad": "auxiliary"
+    },
+    {
+      "id": "home",
+      "label": "Домой",
+      "pad": "auxiliary"
+    },
+    {
+      "id": "play-pause",
+      "label": "Пуск / пауза",
+      "pad": "auxiliary"
+    },
+    {
+      "id": "default-options",
+      "label": "Выбор приложений по умолчанию"
+    }
+  ],
+  "summary_action": "status"
+}
