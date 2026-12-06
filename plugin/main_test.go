@@ -87,8 +87,8 @@ func TestUserNamesTakePriorityOverKnownPronunciations(t *testing.T) {
 func TestLatestYouTubeForAppleTV(t *testing.T) {
 	for phrase, channel := range map[string]string{
 		"Джарвис, включи последнее видео на ютубе Александра Шумского": "александра шумского",
-		"Включи последний ролик Тройдера на YouTube": "тройдера",
-		"Открой последнее видео на YouTube с канала The Slow Mo Guys": "the slow mo guys",
+		"Включи последний ролик Тройдера на YouTube":                   "тройдера",
+		"Открой последнее видео на YouTube с канала The Slow Mo Guys":  "the slow mo guys",
 	} {
 		got := command(phrase, nil)
 		if got["action"] != "youtube_latest" || got["channel"] != channel {

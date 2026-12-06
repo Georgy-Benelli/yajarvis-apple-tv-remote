@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 type bridgeCall func(context.Context, string, obj) (obj, error)
@@ -26,11 +27,34 @@ func stepID(prefix string) string {
 }
 func note(text string) obj { return obj{"message": text} }
 func (f *cardFlow) handle(raw json.RawMessage, host string, call bridgeCall) obj {
+	return f.handleEnrollment(raw, host, call, enrollBridge)
+}
+func (f *cardFlow) handleEnrollment(raw json.RawMessage, host string, call bridgeCall, enroll func(context.Context, string, string) error) obj {
 	var r struct{ Action, Step, Value string }
 	if json.Unmarshal(raw, &r) != nil {
 		return note("Неверный запрос карточки.")
 	}
 	ctx := context.Background()
+	if r.Action == "bridge" {
+		if !local(host) {
+			return note("Сначала сохраните локальный IPv4 Raspberry Pi.")
+		}
+		if r.Step == "" {
+			*f = cardFlow{host: host, step: stepID("bridge")}
+			return obj{"message": "На Raspberry Pi выполните sudo /opt/jarvis-apple-tv/connect.py и вставьте выданный код. Для первой установки откройте инструкцию плагина.", "prompt": obj{"step": f.step, "type": "password", "label": "Одноразовый код Raspberry Pi"}}
+		}
+		if host != f.host || r.Step != f.step || !strings.HasPrefix(f.step, "bridge-") {
+			return note("Это окно устарело. Нажмите «Подключить Raspberry Pi» ещё раз.")
+		}
+		if _, err := enrollmentSecret(r.Value); err != nil {
+			return obj{"message": err.Error(), "prompt": obj{"step": f.step, "type": "password", "label": "Одноразовый код Raspberry Pi"}}
+		}
+		*f = cardFlow{}
+		if err := enroll(ctx, host, r.Value); err != nil {
+			return note(err.Error())
+		}
+		return note("Raspberry Pi подключена. Ключ сохранён. Нажмите «Проверить связь» или «Подключить Apple TV».")
+	}
 	if r.Action == "default-options" {
 		return defaultOptions(ctx, host, r.Step, call)
 	}
@@ -82,7 +106,7 @@ func (f *cardFlow) handle(raw json.RawMessage, host string, call bridgeCall) obj
 		f.step = stepID("device")
 		return obj{"message": "Выберите приставку, на которой можно показать PIN.", "prompt": obj{"step": f.step, "type": "select", "label": "Apple TV", "options": options}}
 	}
-	if host != f.host || f.step != r.Step {
+	if host != f.host || f.step != r.Step || strings.HasPrefix(f.step, "bridge-") {
 		return note("Это окно настройки устарело. Нажмите «Подключить Apple TV» ещё раз.")
 	}
 	if f.devices != nil {

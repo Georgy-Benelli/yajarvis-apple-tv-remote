@@ -15,6 +15,13 @@ jobs:
           cache: false
       - name: Check tag against manifest
         run: test "$GITHUB_REF_NAME" = "v$(jq -r .version plugin/plugin.json)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test bridge
+        run: |
+          python3 -m pip install 'aiohttp>=3.8,<4' 'cryptography>=3.3.2'
+          python3 -m unittest discover -s bridge -p 'test_*.py'
       - name: Build and test
         run: python3 package.py
       - name: Publish release
@@ -22,5 +29,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" dist/jarvis-plugin-arm64.zip --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+            gh release create "$GITHUB_REF_NAME" dist/jarvis-plugin-arm64.zip dist/jarvis-plugin-armv7.zip --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
           fi

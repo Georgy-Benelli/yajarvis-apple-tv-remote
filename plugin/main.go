@@ -123,7 +123,7 @@ func invoke(ctx context.Context, ip string, args obj) (obj, error) {
 	}
 	keyText, e := os.ReadFile("bridge.key")
 	if e != nil {
-		return nil, errors.New("Ключ службы Raspberry Pi не установлен.")
+		return nil, errors.New("Нажмите «Подключить Raspberry Pi» и введите одноразовый код из инструкции плагина.")
 	}
 	key, e := hex.DecodeString(strings.TrimSpace(string(keyText)))
 	if e != nil || len(key) != 32 {

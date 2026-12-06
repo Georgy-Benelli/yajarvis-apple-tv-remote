@@ -7,6 +7,8 @@ import json
 import logging
 import os
 import re
+import socket
+import struct
 import time
 import traceback
 from pathlib import Path
@@ -18,6 +20,7 @@ from aiohttp import web
 from pyatv.const import Protocol, __version__ as pyatv_version
 from pyatv.exceptions import BlockedStateError
 from pyatv.support import shield
+from enrollment import Enrollment, EnrollmentError
 
 STATE = Path(os.environ.get("STATE_DIRECTORY", "."))
 KEY = bytes.fromhex(os.environ["ATV_KEY_HEX"])
@@ -254,6 +257,8 @@ class Bridge:
         self.pending = self.expiry = self.player = None
         self.lock = asyncio.Lock()
         self.seen = {}
+        self.enrollment = Enrollment()
+        self.admin_runner = None
         self.file = STATE / "pair.json"
         self.saved = json.loads(self.file.read_text()) if self.file.exists() else {}
 
@@ -439,6 +444,39 @@ class Bridge:
             return {"message": "Команда запуска отправлена: " + selected["name"]}
         return {"message": "Готово."}
 
+    async def enroll(self, request):
+        if request.remote != REMOTE:
+            raise web.HTTPForbidden()
+        try:
+            data = self.enrollment.redeem(await request.json(), KEY)
+        except (ValueError, EnrollmentError) as err:
+            message = str(err) if isinstance(err, EnrollmentError) else "Неверный запрос подключения."
+            return web.json_response({"error": message}, status=403, headers={"Cache-Control": "no-store"})
+        return web.json_response(data, headers={"Cache-Control": "no-store"})
+
+    async def issue_code(self, request):
+        sock = request.transport.get_extra_info("socket")
+        if sock is None or not hasattr(socket, "SO_PEERCRED"):
+            raise web.HTTPForbidden()
+        _, uid, _ = struct.unpack("3i", sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+        if uid != 0:
+            raise web.HTTPForbidden()
+        return web.json_response({"code": self.enrollment.issue(), "station": REMOTE,
+                                  "host": os.environ["ATV_BIND"]}, headers={"Cache-Control": "no-store"})
+
+    async def start_admin(self, app):
+        admin = web.Application(client_max_size=1024)
+        admin.router.add_post("/code", self.issue_code)
+        self.admin_runner = web.AppRunner(admin, access_log=None)
+        await self.admin_runner.setup()
+        path = STATE / "enrollment.sock"
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            pass
+        await web.UnixSite(self.admin_runner, str(path)).start()
+        path.chmod(0o600)
+
     async def handle(self, request):
         if request.remote != REMOTE:
             raise web.HTTPForbidden()
@@ -480,6 +518,8 @@ class Bridge:
     async def cleanup(self, app):
         await self.cancel_pair()
         self.disconnect()
+        if self.admin_runner:
+            await self.admin_runner.cleanup()
 
 
 if __name__ == "__main__":
@@ -490,5 +530,7 @@ if __name__ == "__main__":
     bridge = Bridge()
     app = web.Application(client_max_size=4096)
     app.router.add_post("/v1/apple-tv", bridge.handle)
+    app.router.add_post("/v1/enroll", bridge.enroll)
+    app.on_startup.append(bridge.start_admin)
     app.on_cleanup.append(bridge.cleanup)
     web.run_app(app, host=str(ipaddress.IPv4Address(os.environ["ATV_BIND"])), port=19844, access_log=None)

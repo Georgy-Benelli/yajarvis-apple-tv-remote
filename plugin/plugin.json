@@ -1,14 +1,14 @@
 {
   "id": "apple-tv-remote",
   "name": "Пульт Apple TV",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "api": 1,
   "kind": "rust",
   "main": "atv-remote",
   "arch": "arm64",
   "category": "home",
   "icon": "home",
-  "description": "Пульт Apple TV через Raspberry Pi. Открывает приложения голосом или из списка и управляет ими кнопками пульта.",
+  "description": "Пульт Apple TV через Raspberry Pi. Подключение моста по одноразовому коду, поиск приставок, запуск приложений и кнопки пульта.",
   "provides": [
     "commands",
     "tools"
@@ -19,7 +19,7 @@
       "key": "pi",
       "type": "text",
       "label": "IP Raspberry Pi",
-      "hint": "После изменения адреса нажмите «Сохранить», затем «Подключить Apple TV».",
+      "hint": "Сохраните IP, затем нажмите «Подключить Raspberry Pi» и введите код установщика.",
       "default": ""
     },
     {
@@ -38,6 +38,10 @@
     }
   ],
   "actions": [
+    {
+      "id": "bridge",
+      "label": "Подключить Raspberry Pi"
+    },
     {
       "id": "pair",
       "label": "Подключить Apple TV"
