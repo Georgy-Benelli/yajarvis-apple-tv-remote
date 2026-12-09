@@ -1,7 +1,7 @@
 {
   "id": "apple-tv-remote",
   "name": "Пульт Apple TV",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "api": 1,
   "kind": "rust",
   "main": "atv-remote",
@@ -21,13 +21,6 @@
       "label": "IP Raspberry Pi",
       "hint": "Сохраните IP, затем нажмите «Подключить Raspberry Pi» и введите код установщика.",
       "default": ""
-    },
-    {
-      "key": "default_apps",
-      "type": "named_choices",
-      "label": "Открывать на Apple TV по умолчанию",
-      "default": [],
-      "options_action": "default-options"
     },
     {
       "key": "youtube_confirm",
@@ -56,48 +49,59 @@
     },
     {
       "id": "up",
-      "label": "Вверх",
-      "pad": "up"
+      "label": "Вверх"
     },
     {
       "id": "left",
-      "label": "Влево",
-      "pad": "left"
+      "label": "Влево"
     },
     {
       "id": "select",
-      "label": "Выбрать",
-      "pad": "center"
+      "label": "Выбрать"
     },
     {
       "id": "right",
-      "label": "Вправо",
-      "pad": "right"
+      "label": "Вправо"
     },
     {
       "id": "down",
-      "label": "Вниз",
-      "pad": "down"
+      "label": "Вниз"
     },
     {
       "id": "back",
-      "label": "Назад",
-      "pad": "auxiliary"
+      "label": "Назад"
     },
     {
       "id": "home",
-      "label": "Домой",
-      "pad": "auxiliary"
+      "label": "Домой"
     },
     {
       "id": "play-pause",
-      "label": "Пуск / пауза",
-      "pad": "auxiliary"
+      "label": "Пуск / пауза"
     },
     {
-      "id": "default-options",
-      "label": "Выбор приложений по умолчанию"
+      "id": "aliases",
+      "label": "Приложения по умолчанию"
+    },
+    {
+      "id": "alias-add",
+      "label": "Добавить голосовое имя"
+    },
+    {
+      "id": "alias-remove",
+      "label": "Удалить голосовое имя"
     }
   ],
-  "summary_action": "status"
+  "min_core": "0.10.35",
+  "command_prefixes": [
+    "открой",
+    "apple tv",
+    "эппл тв",
+    "эпл тв",
+    "покажи список приложений",
+    "включи последнее видео",
+    "включи последний ролик",
+    "покажи последнее видео",
+    "запусти приложение"
+  ]
 }

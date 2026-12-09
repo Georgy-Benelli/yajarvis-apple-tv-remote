@@ -27,6 +27,7 @@ type plugin struct {
 	ip             string
 	defaults       map[string]string
 	connection     cardFlow
+	aliases        aliasFlow
 	commandTool    bool
 	youtubeConfirm bool
 }
@@ -71,6 +72,7 @@ func (p *plugin) configure(s obj) {
 	p.ip, _ = s["pi"].(string)
 	p.youtubeConfirm, _ = s["youtube_confirm"].(bool)
 	p.defaults = entries
+	p.loadAliasesLocked()
 }
 
 func foldedName(s string) string { return strings.ToLower(strings.Join(strings.Fields(s), " ")) }
@@ -264,7 +266,33 @@ func (p *plugin) handle(method string, raw json.RawMessage) any {
 	case "configure":
 		json.Unmarshal(raw, &a)
 		p.configure(a)
+	case "voice.command":
+		var r struct{ Text string }
+		if json.Unmarshal(raw, &r) != nil {
+			return obj{"status": "declined"}
+		}
+		p.mu.RLock()
+		cmd := command(r.Text, p.defaults)
+		p.mu.RUnlock()
+		if cmd == nil {
+			return obj{"status": "declined"}
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 13*time.Second)
+		defer cancel()
+		p.mu.RLock()
+		cmd["youtube_confirm"] = p.youtubeConfirm
+		p.mu.RUnlock()
+		out, err := invoke(ctx, p.host(), cmd)
+		if err != nil {
+			return obj{"status": "failed", "answer": err.Error()}
+		}
+		return obj{"status": "handled", "answer": out["message"]}
 	case "panel.action":
+		var r struct{ Action, Step, Value string }
+		json.Unmarshal(raw, &r)
+		if strings.HasPrefix(r.Action, "alias") {
+			return p.aliasAction(r.Action, r.Step, r.Value, invoke)
+		}
 		return p.connection.handle(raw, p.host(), invoke)
 	case "command":
 		var s string
