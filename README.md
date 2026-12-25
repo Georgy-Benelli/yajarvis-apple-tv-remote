@@ -28,4 +28,4 @@
 
 ## Сборка
 
-Из корня проекта запустите `python3 package.py`. Скрипт проверяет Go-клиент, собирает Linux ARM64/ARMv7 и создаёт два ZIP в `dist/` с инструкцией, установщиком и службой для Pi. Тесты Python: `python3 -m unittest discover -s bridge -p "test_*.py"`; нужны aiohttp и cryptography.
+Из корня проекта запустите `python3 package.py`. Скрипт проверяет Go-клиент, собирает Linux ARM64/ARMv7 и создаёт два ZIP в `dist/` с инструкцией, установщиком и службой для Pi. Для Станций на Android: `python3 package.py android-arm64` (нужен Android NDK, переменная `ANDROID_NDK_HOME`). Тесты Python: `python3 -m unittest discover -s bridge -p "test_*.py"`; нужны aiohttp и cryptography.
